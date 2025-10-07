@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkME - 4-Week Chest Priority Program</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom checkbox style */
+        .custom-checkbox:checked {
+            background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+            background-color: #3b82f6;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <div class="container mx-auto p-4 md:p-6 max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-6">
+            <h1 class="text-3xl md:text-4xl font-bold text-white">4-Week Chest Priority Program</h1>
+            <p class="text-gray-400 mt-2">Your personalized workout tracker. Let's build some strength!</p>
+        </header>
+
+        <!-- Helper Buttons -->
+        <div class="flex justify-center gap-4 mb-6">
+            <button id="principlesBtn" class="bg-gray-700 hover:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition-colors">Guiding Principles</button>
+            <button id="progressionBtn" class="bg-gray-700 hover:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition-colors">Progression Plan</button>
+        </div>
+
+        <!-- Day Selector -->
+        <nav class="mb-6">
+            <ul id="day-selector" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+                <!-- Day buttons will be inserted here by JS -->
+            </ul>
+        </nav>
+
+        <!-- Workout Display -->
+        <main id="workout-display" class="bg-gray-800 p-4 sm:p-6 rounded-xl shadow-lg">
+            <!-- Workout content will be inserted here -->
+        </main>
+        
+        <!-- Footer for Reset button -->
+        <footer class="text-center mt-6">
+            <button id="resetProgressBtn" class="text-gray-500 hover:text-red-400 text-sm font-medium transition-colors">Reset All Progress</button>
+        </footer>
+    </div>
+
+    <!-- Modal Structure -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[80vh] overflow-y-auto p-6 relative">
+            <h2 id="modal-title" class="text-2xl font-bold mb-4 text-white"></h2>
+            <div id="modal-content" class="text-gray-300 space-y-3"></div>
+            <button id="modal-close" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const workoutData = {
+                day1: {
+                    title: "Chest (Strength & Hypertrophy)",
+                    exercises: [
+                        { name: "Barbell Bench Press", details: "3 sets of 6-8 reps", tip: "Your main strength-focused lift. Rest 2-3 mins." },
+                        { name: "Incline Dumbbell Press", details: "3 sets of 8-12 reps", tip: "Focus on the upper chest." },
+                        { name: "Flat Dumbbell Flyes", details: "3 sets of 10-15 reps", tip: "Focus on stretching the chest at the bottom." },
+                        { name: "Dips or Machine Chest Press", details: "3 sets of 8-12 reps", tip: "If doing dips, lean forward to target the chest." },
+                        { name: "Push-ups", details: "2 sets to failure", tip: "Burnout set. Get as many as you can with good form." }
+                    ]
+                },
+                day2: {
+                    title: "Back & Rear Delts",
+                    exercises: [
+                        { name: "Pull-ups or Lat Pulldowns", details: "3 sets of 8-12 reps", tip: "" },
+                        { name: "Bent-Over Barbell Rows", details: "3 sets of 8-10 reps", tip: "A core strength builder for your back." },
+                        { name: "Chest-Supported Dumbbell Row", details: "3 sets of 10-15 reps", tip: "Set a bench to an incline, lie face down, and row." },
+                        { name: "Face Pulls", details: "4 sets of 15-20 reps", tip: "Crucial for shoulder health and posture." }
+                    ]
+                },
+                day3: {
+                    title: "Legs",
+                    exercises: [
+                        { name: "Barbell Squats", details: "3 sets of 8-10 reps", tip: "The king of leg exercises." },
+                        { name: "Leg Press", details: "3 sets of 10-12 reps", tip: "" },
+                        { name: "Romanian Deadlifts", details: "3 sets of 10-12 reps", tip: "Focus on the hamstrings." },
+                        { name: "Leg Extensions", details: "3 sets of 12-15 reps", tip: "" },
+                        { name: "Standing Calf Raises", details: "4 sets of 15-20 reps", tip: "" }
+                    ]
+                },
+                day4: {
+                    title: "Rest Day",
+                    exercises: []
+                },
+                day5: {
+                    title: "Shoulders & Upper Chest",
+                    exercises: [
+                        { name: "Seated Dumbbell Shoulder Press", details: "3 sets of 8-10 reps", tip: "" },
+                        { name: "Incline Barbell or Smith Machine Press", details: "3 sets of 8-12 reps", tip: "Your second hit on the upper chest. Don't go as heavy as Day 1." },
+                        { name: "Dumbbell Lateral Raises", details: "4 sets of 12-15 reps", tip: "Focus on form, not heavy weight. This builds shoulder width." },
+                        { name: "Reverse Pec-Deck Machine", details: "3 sets of 12-15 reps", tip: "For your rear delts." }
+                    ]
+                },
+                day6: {
+                    title: "Arms & Core",
+                    exercises: [
+                        { name: "Barbell Curls", details: "3 sets of 8-12 reps", tip: "" },
+                        { name: "Triceps Pushdowns (V-Bar or Rope)", details: "3 sets of 10-15 reps", tip: "" },
+                        { name: "Dumbbell Hammer Curls", details: "3 sets of 10-12 reps", tip: "" },
+                        { name: "Overhead Triceps Extension", details: "3 sets of 10-15 reps", tip: "" },
+                        { name: "Hanging Knee Raises", details: "3 sets of 15-20 reps", tip: "" },
+                        { name: "Plank", details: "3 sets, hold for as long as possible", tip: "" }
+                    ]
+                },
+                day7: {
+                    title: "Rest Day",
+                    exercises: []
+                }
+            };
+
+            const daySelector = document.getElementById('day-selector');
+            const workoutDisplay = document.getElementById('workout-display');
+            const resetProgressBtn = document.getElementById('resetProgressBtn');
+
+            let progress = JSON.parse(localStorage.getItem('workoutProgress')) || {};
+
+            const saveProgress = () => {
+                localStorage.setItem('workoutProgress', JSON.stringify(progress));
+            };
+
+            const renderWorkout = (dayKey) => {
+                const dayData = workoutData[dayKey];
+                workoutDisplay.innerHTML = ''; // Clear previous content
+
+                const title = document.createElement('h2');
+                title.className = 'text-2xl font-bold text-white mb-6 text-center';
+                title.textContent = dayData.title;
+                workoutDisplay.appendChild(title);
+
+                if (dayData.exercises.length === 0) {
+                    workoutDisplay.innerHTML += `
+                        <div class="text-center text-gray-400 py-10">
+                            <p class="text-lg">Today is for recovery. Let your muscles grow!</p>
+                            <p class="mt-2 text-sm">Focus on good nutrition, hydration, and sleep.</p>
+                        </div>
+                    `;
+                } else {
+                    const list = document.createElement('div');
+                    list.className = 'space-y-4';
+                    dayData.exercises.forEach((exercise, index) => {
+                        const exerciseId = `${dayKey}-exercise-${index}`;
+                        const isChecked = progress[exerciseId] || false;
+
+                        const itemHTML = `
+                            <div class="flex items-center bg-gray-700 p-4 rounded-lg shadow-md transition-all duration-300 hover:bg-gray-600 fade-in">
+                                <div class="flex-grow">
+                                    <h3 class="font-semibold text-lg text-white">${exercise.name}</h3>
+                                    <p class="text-blue-400 font-medium">${exercise.details}</p>
+                                    ${exercise.tip ? `<p class="text-sm text-gray-400 mt-1">${exercise.tip}</p>` : ''}
+                                </div>
+                                <input type="checkbox" id="${exerciseId}" data-exercise-id="${exerciseId}" 
+                                       class="custom-checkbox form-checkbox h-6 w-6 rounded text-blue-500 bg-gray-800 border-gray-600 focus:ring-blue-500 ml-4 flex-shrink-0"
+                                       ${isChecked ? 'checked' : ''}>
+                            </div>
+                        `;
+                        list.innerHTML += itemHTML;
+                    });
+                    workoutDisplay.appendChild(list);
+                }
+                
+                // Add event listeners for new checkboxes
+                workoutDisplay.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                    checkbox.addEventListener('change', (e) => {
+                        progress[e.target.dataset.exerciseId] = e.target.checked;
+                        saveProgress();
+                    });
+                });
+            };
+
+            const setActiveDay = (dayKey) => {
+                // Update button styles
+                document.querySelectorAll('#day-selector button').forEach(button => {
+                    if (button.dataset.day === dayKey) {
+                        button.classList.remove('bg-gray-700', 'hover:bg-gray-600');
+                        button.classList.add('bg-blue-600', 'text-white', 'font-bold');
+                    } else {
+                        button.classList.add('bg-gray-700', 'hover:bg-gray-600');
+                        button.classList.remove('bg-blue-600', 'text-white', 'font-bold');
+                    }
+                });
+                renderWorkout(dayKey);
+            };
+
+            // Populate day selector
+            for (let i = 1; i <= 7; i++) {
+                const dayKey = `day${i}`;
+                const li = document.createElement('li');
+                const button = document.createElement('button');
+                button.textContent = `Day ${i}`;
+                button.dataset.day = dayKey;
+                button.className = 'w-full text-center py-2 px-3 bg-gray-700 rounded-lg transition-colors hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500';
+                button.addEventListener('click', () => setActiveDay(dayKey));
+                li.appendChild(button);
+                daySelector.appendChild(li);
+            }
+
+            // Set initial day
+            const today = new Date().getDay(); // Sunday = 0, Monday = 1...
+            const dayMap = [7, 1, 2, 3, 5, 6, 7]; // Mapping JS day to workout plan day (Day 4 is rest)
+            const getWorkoutDay = (d) => {
+                if (d === 0 || d === 6) return 'day7'; // Sunday, Saturday -> Rest
+                if (d === 3) return 'day3'; // Wednesday -> Legs
+                if (d === 4) return 'day4'; // Thursday -> Rest
+                if (d === 5) return 'day5'; // Friday -> Shoulders
+                return `day${dayMap[d]}`;
+            }
+            // A more logical mapping
+            const todayMap = [
+                'day7', // Sun
+                'day1', // Mon
+                'day2', // Tue
+                'day3', // Wed
+                'day4', // Thu (rest)
+                'day5', // Fri
+                'day6'  // Sat
+            ];
+            setActiveDay(todayMap[today]);
+            
+
+            // Reset progress
+            resetProgressBtn.addEventListener('click', () => {
+                if(confirm("Are you sure you want to reset all your progress? This cannot be undone.")) {
+                    progress = {};
+                    saveProgress();
+                    setActiveDay(todayMap[today]); // Re-render the current day
+                }
+            });
+
+            // Modal logic
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            const principlesBtn = document.getElementById('principlesBtn');
+            const progressionBtn = document.getElementById('progressionBtn');
+            const modalClose = document.getElementById('modal-close');
+
+            const openModal = (title, content) => {
+                modalTitle.textContent = title;
+                modalContent.innerHTML = content;
+                modal.classList.remove('hidden');
+            };
+
+            const closeModal = () => {
+                modal.classList.add('hidden');
+            };
+
+            principlesBtn.addEventListener('click', () => {
+                openModal('Guiding Principles', `
+                    <p><strong>Form First:</strong> The weight you lift is secondary to your form. Watch videos of any exercise you're unsure about. Perfect form prevents injury and maximizes muscle activation.</p>
+                    <p><strong>Mind-Muscle Connection:</strong> When you're training, especially on hypertrophy days, focus on squeezing the target muscle. For chest, think about pulling your biceps together, not just pushing the weight.</p>
+                    <p><strong>Log Everything:</strong> This app helps you log your completed exercises. Tracking is the only way to ensure you're getting stronger.</p>
+                `);
+            });
+
+            progressionBtn.addEventListener('click', () => {
+                openModal('4-Week Progression Plan', `
+                    <h4 class="font-semibold text-lg text-blue-400">Week 1: Establish Your Baseline</h4>
+                    <p>Find your starting weights and master the form for every exercise. Choose a weight that allows you to complete the target reps with perfect form, but the last 1-2 reps should be challenging.</p>
+                    <h4 class="font-semibold text-lg text-blue-400 mt-4">Week 2: Add Reps (Volume)</h4>
+                    <p>Use the same weights as Week 1. Your goal is to add 1-2 more reps to each set.</p>
+                    <h4 class="font-semibold text-lg text-blue-400 mt-4">Week 3: Add Weight (Intensity)</h4>
+                    <p>If you successfully hit the top end of the rep range in Week 2, it's time to increase the weight slightly (by 2.5-5kg / 5-10 lbs). This will likely drop your reps back down.</p>
+                    <h4 class="font-semibold text-lg text-blue-400 mt-4">Week 4: Push Your Limits</h4>
+                    <p>Follow the same principle as Week 3. On your very last set of an isolation exercise, do a "dropset": immediately after your set, reduce the weight by 25-30% and do as many more reps as you can.</p>
+                    <h4 class="font-semibold text-lg text-blue-400 mt-4">After Week 4?</h4>
+                    <p>Take a "deload" week. Do the same workouts, but use only 50-60% of your usual weights and stay far away from failure. This helps you recover.</p>
+                `);
+            });
+
+            modalClose.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>
+
